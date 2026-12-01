@@ -26,11 +26,10 @@ services:
     envVars:
       - key: NODE_VERSION
         value: '22'
+      # Endereço PÚBLICO da API (property: host do fromService devolve o nome interno,
+      # que só serve na rede privada, indisponível no plano gratuito).
       - key: API_URL
-        fromService:
-          name: emdia-api
-          type: web
-          property: host
+        value: https://emdia-api.onrender.com
       # Rede privada: só funciona com a API em plano pago (serviço gratuito não recebe
       # tráfego privado). Para usar, troque a API de plano e descomente:
       # - key: API_INTERNAL_URL
@@ -81,10 +80,7 @@ services:
       - key: CONDOMINO_LINK_SECRET
         generateValue: true
       - key: WEB_ORIGIN
-        fromService:
-          name: emdia-web
-          type: web
-          property: host
+        value: https://emdia-web.onrender.com
       - key: DEMO_MODE
         value: 'true'
       - key: DEMO_TODAY
