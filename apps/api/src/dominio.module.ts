@@ -1,6 +1,8 @@
 import { Global, Module } from '@nestjs/common';
 import { AcordosController } from './acordos/acordos.controller';
 import { AcordosService } from './acordos/acordos.service';
+import { GestaoController } from './gestao/gestao.controller';
+import { GestaoService } from './gestao/gestao.service';
 import { AuditoriaService } from './auditoria/auditoria.service';
 import { CondominoAcessoService } from './auth/condomino-acesso.service';
 import { NotificacoesService } from './notificacoes/notificacoes.service';
@@ -24,6 +26,7 @@ import { IndicesService } from './indices/indices.service';
 @Module({
   controllers: [
     AcordosController,
+    GestaoController,
     CobrancasController,
     CalculoController,
     ImportacaoController,
@@ -31,6 +34,7 @@ import { IndicesService } from './indices/indices.service';
   ],
   providers: [
     AcordosService,
+    GestaoService,
     CondominoAcessoService,
     NotificacoesService,
     Relogio,
