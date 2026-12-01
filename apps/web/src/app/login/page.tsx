@@ -31,7 +31,9 @@ export default function Login() {
       try {
         const r = await fetch('/health-api', { cache: 'no-store' });
         if (r.ok) return vivo && setAcordado(true);
-      } catch {}
+      } catch {
+        // API ainda acordando: tenta de novo abaixo
+      }
       if (vivo) {
         setAcordado(false);
         if (n < 40) setTimeout(() => tentar(n + 1), 3000);
