@@ -31,7 +31,7 @@ export default function Inicio() {
           <b>Gestão Predial</b>
           <span className="mut">Cobranças, régua de avisos e registro de pagamentos</span>
         </Link>
-        <Link className="role" href="/caixa-de-saida">
+        <Link className="role" href="/demo/condomino">
           <span className="tag">Condômino</span>
           <b>Rafael · C-203</b>
           <span className="mut">Consulta do débito e proposta de parcelamento</span>
@@ -46,8 +46,8 @@ export default function Inicio() {
         <b>Roteiro sugerido (fluxo principal do MVP)</b>
         <ol>
           <li>
-            Condômino: abra o link da C-203 na <Link href="/caixa-de-saida">Caixa de saída</Link> e toque em{' '}
-            <i>Propor parcelamento</i> (Meu débito, TL04).
+            Condômino: abra <Link href="/demo/condomino">Meu débito (TL04)</Link> pelo link da notificação da
+            C-203 e toque em <i>Propor parcelamento</i>.
           </li>
           <li>
             Em Propor acordo (TL05), teste uma entrada abaixo de 20% para ver a mensagem de erro; depois envie

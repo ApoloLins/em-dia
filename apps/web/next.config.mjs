@@ -17,7 +17,10 @@ const nextConfig = {
   transpilePackages: ['@emdia/shared'],
   eslint: { ignoreDuringBuilds: true }, // o lint roda no CI (pnpm lint)
   async rewrites() {
-    return [{ source: '/api/:path*', destination: `${destinoApi}/api/:path*` }];
+    return [
+      { source: '/api/:path*', destination: `${destinoApi}/api/:path*` },
+      { source: '/health-api', destination: `${destinoApi}/health` },
+    ];
   },
 };
 
