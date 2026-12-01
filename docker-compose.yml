@@ -1,0 +1,27 @@
+# Infraestrutura local: PostgreSQL 16 e Redis 7 (mesmas versões do Render).
+# Uso: docker compose up -d
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: emdia
+      POSTGRES_PASSWORD: emdia
+      POSTGRES_DB: emdia
+      TZ: America/Recife
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U emdia']
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    command: ['redis-server', '--maxmemory-policy', 'noeviction']
+    ports:
+      - '6379:6379'
+
+volumes:
+  pgdata:

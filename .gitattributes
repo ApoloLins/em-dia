@@ -1,0 +1,5 @@
+# Quebras de linha sempre LF (Prettier, CI no Linux e Render).
+* text=auto eol=lf
+*.pdf binary
+*.png binary
+*.xlsx binary

@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Em Dia · Protótipo navegável</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --c1:#6B6054; --c2:#929487; --c3:#A1B0AB; --c4:#C3DAC3; --c5:#D5ECD4;
+  --ink:#2E2A25; --muted:#6F6A63; --line:#E2DED8; --bg:#F7F6F3; --card:#FFFFFF;
+  --red:#A8432F; --redbg:#F6E3DD; --amb:#8A6212; --ambbg:#F6EBCF; --grn:#2F6A3C; --grnbg:#D5ECD4;
+  --blu:#4A5B70; --blubg:#E3E8EF; --sl:#4C5C56; --slbg:#E3EAE7; --gr:#5E574F; --grbg:#ECE8E3;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:15px;line-height:1.45}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+.app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+.side{background:var(--c1);color:#F4F1EC;padding:22px 16px;display:flex;flex-direction:column;gap:4px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;margin:0 6px 22px}
+.logo{width:30px;height:30px;border-radius:9px;background:var(--c5);display:grid;place-items:center}
+.logo svg{width:18px;height:18px}
+.side .who{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--c4);margin:8px 8px 6px}
+.nav{display:block;padding:9px 12px;border-radius:9px;text-decoration:none;color:#EFEBE5;font-size:14px}
+.nav:hover{background:rgba(255,255,255,.08)}
+.nav.on{background:var(--c5);color:var(--c1);font-weight:600}
+.nav small{display:block;font-size:11px;opacity:.7}
+.side .foot{margin-top:auto;font-size:12px;color:var(--c4);padding:0 8px}
+.side .foot a{color:#fff}
+main{padding:26px 34px 60px;max-width:1180px}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:20px}
+.crumb{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+h1{font-size:26px;margin:4px 0 0;font-weight:700}
+h2{font-size:16px;margin:0 0 12px}
+.sub{color:var(--muted);margin:4px 0 0}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(4,1fr)} .g2{grid-template-columns:1.25fr 1fr} .g3{grid-template-columns:repeat(3,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.kpi .lab{font-size:13px;color:var(--muted)}
+.kpi .val{font-size:28px;font-weight:700;margin:6px 0 2px}
+.kpi .meta{font-size:12px;color:var(--muted)}
+.bar{height:8px;background:var(--grbg);border-radius:6px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--c3)}
+.btn{border:0;border-radius:10px;padding:10px 16px;font-weight:600;background:var(--c1);color:#fff}
+.btn:hover{filter:brightness(1.08)}
+.btn.sec{background:#fff;color:var(--c1);border:1.5px solid var(--c3)}
+.btn.ghost{background:transparent;color:var(--c1);padding:8px 10px}
+.btn.danger{background:#fff;color:var(--red);border:1.5px solid #E2B8AD}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.full{width:100%;padding:13px}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+.t th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:left;font-weight:600;padding:10px 10px;border-bottom:1px solid var(--line)}
+.t td{padding:11px 10px;border-bottom:1px solid var(--line)}
+.t tr.click{cursor:pointer} .t tr.click:hover td{background:#FAF9F6}
+.t .num{text-align:right;font-variant-numeric:tabular-nums}
+.chip{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+.s-aberto{background:var(--redbg);color:var(--red)} .s-notificada{background:var(--ambbg);color:var(--amb)}
+.s-negociacao{background:var(--blubg);color:var(--blu)} .s-acordo{background:var(--slbg);color:var(--sl)}
+.s-descumprido{background:var(--redbg);color:var(--red);border:1px dashed var(--red)} .s-judicial{background:var(--grbg);color:var(--gr)}
+.s-quitada{background:var(--grnbg);color:var(--grn)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.fchip{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font-size:13px}
+.fchip.on{border-color:var(--c1);background:var(--c1);color:#fff}
+.input,select{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;background:#fff;width:100%}
+.input:focus,select:focus{outline:2px solid var(--c3);border-color:var(--c3)}
+label.l{font-size:13px;font-weight:600;display:block;margin:12px 0 6px}
+.row{display:flex;gap:12px;align-items:center}
+.between{justify-content:space-between}
+.mut{color:var(--muted);font-size:13px}
+.list{display:flex;flex-direction:column;gap:10px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px}
+.timeline{list-style:none;margin:0;padding:0}
+.timeline li{position:relative;padding:0 0 16px 22px;border-left:2px solid var(--c4);margin-left:6px}
+.timeline li:last-child{border-left-color:transparent}
+.timeline li:before{content:"";position:absolute;left:-7px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--c3);border:2px solid #fff}
+.timeline b{display:block;font-size:14px}
+.note{background:var(--c5);border-radius:12px;padding:12px 14px;font-size:13px}
+.warn{background:var(--redbg);color:#6E2A1D;border-radius:12px;padding:12px 14px;font-size:14px}
+.ok{background:var(--grnbg);color:#1F4A29;border-radius:12px;padding:12px 14px;font-size:14px}
+.rule{display:flex;gap:8px;align-items:center;font-size:14px;padding:6px 0}
+.rule .ic{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700}
+.rule.pass .ic{background:var(--grnbg);color:var(--grn)} .rule.fail .ic{background:var(--redbg);color:var(--red)}
+.hbar{display:grid;grid-template-columns:150px 1fr 34px;gap:10px;align-items:center;font-size:13px;margin:7px 0}
+.hbar .tr{height:12px;background:var(--grbg);border-radius:6px;overflow:hidden}
+.hbar .tr i{display:block;height:100%;border-radius:6px}
+/* telefone */
+.phonewrap{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}
+.phone{width:380px;border:10px solid #2E2A25;border-radius:38px;background:var(--bg);overflow:hidden;box-shadow:0 18px 40px rgba(46,42,37,.18)}
+.phone .bar0{height:28px;background:var(--c1)}
+.phone .hd{background:var(--c1);color:#fff;padding:6px 18px 18px}
+.phone .hd .brand{margin:0 0 10px;font-size:17px}
+.phone .bd{padding:16px}
+.big{font-size:34px;font-weight:700;margin:4px 0}
+.side-note{max-width:330px}
+.side-note h3{margin:0 0 6px;font-size:15px}
+.taxa{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px;background:#fff}
+.taxa summary{display:flex;justify-content:space-between;cursor:pointer;list-style:none;font-weight:600}
+.taxa summary::-webkit-details-marker{display:none}
+.kv{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);padding:2px 0}
+input[type=range]{width:100%;accent-color:var(--c1)}
+/* modal e toast */
+.modal{position:fixed;inset:0;background:rgba(46,42,37,.45);display:none;place-items:center;z-index:20}
+.modal.on{display:grid}
+.modal .box{background:#fff;border-radius:16px;padding:22px;width:min(480px,92vw)}
+.drop{border:2px dashed var(--c3);border-radius:14px;padding:26px;text-align:center;color:var(--muted);margin:12px 0}
+.toast{position:fixed;right:24px;bottom:24px;background:var(--c1);color:#fff;padding:13px 18px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.2);display:none;z-index:30;max-width:420px}
+.toast.on{display:block}
+/* início */
+.home{max-width:980px;margin:0 auto;padding:48px 24px}
+.hero{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+.hero .logo{width:46px;height:46px;border-radius:13px}
+.hero .logo svg{width:28px;height:28px}
+.roles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:28px 0}
+.role{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;text-decoration:none;display:block}
+.role:hover{border-color:var(--c3);box-shadow:0 6px 20px rgba(0,0,0,.05)}
+.role .tag{display:inline-block;background:var(--c5);color:var(--c1);font-weight:600;font-size:12px;border-radius:99px;padding:3px 10px;margin-bottom:10px}
+.role b{display:block;font-size:17px;margin-bottom:4px}
+.flow{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 22px}
+.flow ol{margin:8px 0 0;padding-left:20px} .flow li{margin:5px 0}
+.n{display:none}
+@media (max-width:900px){.app{grid-template-columns:1fr}.side{display:none}.g4,.g2,.g3,.roles{grid-template-columns:1fr}main{padding:18px}}
+
+/* ===================== MODO WIREFRAME ===================== */
+body.wf{--c1:#555;--c2:#888;--c3:#999;--c4:#bbb;--c5:#e6e6e6;--ink:#333;--muted:#777;--line:#bdbdbd;--bg:#fff;
+  --red:#444;--redbg:#eee;--amb:#444;--ambbg:#eee;--grn:#444;--grnbg:#eee;--blu:#444;--blubg:#eee;--sl:#444;--slbg:#eee;--gr:#444;--grbg:#eee;
+  font-family:"Comic Neue","Comic Sans MS","Segoe Print",Inter,sans-serif}
+body.wf .side{background:#f1f1f1;color:#444;border-right:2px solid #999}
+body.wf .nav{color:#444} body.wf .nav.on{background:#ddd;color:#222}
+body.wf .side .who,body.wf .side .foot{color:#777}
+body.wf .card,body.wf .item,body.wf .taxa,body.wf .role,body.wf .flow{border:2px solid #999;border-radius:6px;box-shadow:none}
+body.wf .btn{background:#fff;color:#333;border:2px solid #555;border-radius:6px}
+body.wf .btn:not(.sec):not(.ghost):not(.danger){background:#ddd}
+body.wf .chip{border:1.5px solid #777;background:#fff;color:#444}
+body.wf .phone{border-color:#777;box-shadow:none}
+body.wf .phone .hd,body.wf .phone .bar0{background:#ddd;color:#333}
+body.wf .logo{background:#ccc} body.wf .logo svg *{stroke:#555}
+body.wf .bar i,body.wf .hbar .tr i{background:#999!important}
+body.wf .val,body.wf .big{color:#333}
+body.wf .note,body.wf .warn,body.wf .ok{background:#f3f3f3;color:#333;border:1.5px dashed #888}
+body.wf [data-n]{position:relative}
+body.wf .n{display:grid;position:absolute;top:-10px;left:-10px;width:22px;height:22px;border-radius:50%;background:#222;color:#fff;font:700 12px/22px Arial,sans-serif;place-items:center;z-index:5}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div class="modal" id="modal"><div class="box" id="modalbox"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================== DADOS DE DEMONSTRAÇÃO ===================== */
+const HOJE = new Date(2026,11,1); // 01/12/2026
+const CONV = {multa:0.02, jurosMes:0.01, taxa:430, entradaMin:0.20, maxParc:12, parcMin:150};
+// correção INPC acumulada (simulada) do vencimento até a data de cálculo
+const INPC = {'2026-03':0.031,'2026-04':0.027,'2026-05':0.024,'2026-06':0.020,'2026-07':0.016,'2026-08':0.012,'2026-09':0.0085,'2026-10':0.005,'2026-11':0.002};
+const MESES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const dt=d=>d.toLocaleDateString('pt-BR');
+function calcTaxa(comp){ // comp = 'AAAA-MM'
+  const [a,m]=comp.split('-').map(Number);
+  const venc=new Date(a,m-1,10);
+  const dias=Math.max(0,Math.round((HOJE-venc)/864e5));
+  const v=CONV.taxa, corr=+(v*(INPC[comp]||0)).toFixed(2);
+  const base=v+corr, multa=+(base*CONV.multa).toFixed(2), juros=+(base*CONV.jurosMes/30*dias).toFixed(2);
+  return {comp, venc, dias, v, corr, multa, juros, total:+(base+multa+juros).toFixed(2)};
+}
+function seq(n,ult){const out=[];let [a,m]=ult.split('-').map(Number);for(let i=0;i<n;i++){out.unshift(`${a}-${String(m).padStart(2,'0')}`);m--;if(!m){m=12;a--;}}return out}
+const COB=[
+ {id:'C-203',nome:'Rafael Nunes',sit:'negociacao',comps:seq(4,'2026-11'),ultima:'Proposta de acordo em 28/11',ciencia:true},
+ {id:'A-101',nome:'Diego Amorim',sit:'notificada',comps:seq(5,'2026-11').slice(0,5).map((c,i)=>c).map(c=>c), ultima:'Notificação com ciência em 12/08',ciencia:true, comps2:seq(9,'2026-11')},
+ {id:'D-305',nome:'Sônia Barreto',sit:'aberto',comps:seq(4,'2026-11'),ultima:'Lembrete enviado em 15/11',ciencia:false, nonotif:true},
+ {id:'B-402',nome:'Tiago Moura',sit:'negociacao',comps:seq(2,'2026-11'),ultima:'Proposta de acordo em 30/11',ciencia:true},
+ {id:'B-110',nome:'Carla Menezes',sit:'acordo',comps:seq(3,'2026-09'),ultima:'Parcela 2/6 paga em 05/11',ciencia:true},
+ {id:'E-207',nome:'Paulo Siqueira',sit:'descumprido',comps:seq(5,'2026-11'),ultima:'Parcela 3/8 vencida há 34 dias',ciencia:true},
+ {id:'F-501',nome:'Helena Duarte',sit:'notificada',comps:seq(2,'2026-11'),ultima:'Notificação com ciência em 12/11',ciencia:true},
+ {id:'B-201',nome:'Fernanda Rocha',sit:'judicial',comps:seq(8,'2026-11'),ultima:'Execução ajuizada em 03/10',ciencia:true},
+ {id:'C-108',nome:'Lúcia Ferraz',sit:'aberto',comps:seq(1,'2026-11'),ultima:'Lembrete enviado em 15/11',ciencia:false},
+ {id:'A-309',nome:'Bruno Teixeira',sit:'quitada',comps:seq(2,'2026-10'),ultima:'Quitada em 27/11',ciencia:true},
+];
+COB[1].comps=seq(9,'2026-11');
+const SIT={aberto:['Em aberto','s-aberto'],notificada:['Notificada','s-notificada'],negociacao:['Em negociação','s-negociacao'],acordo:['Acordo ativo','s-acordo'],descumprido:['Acordo descumprido','s-descumprido'],judicial:['Judicializada','s-judicial'],quitada:['Quitada','s-quitada']};
+const chip=s=>`<span class="chip ${SIT[s][1]}">${SIT[s][0]}</span>`;
+function debito(c){const ts=c.comps.map(calcTaxa);return {ts,total:+ts.reduce((s,t)=>s+t.total,0).toFixed(2),dias:ts.length?ts[0].dias:0}}
+const byId=id=>COB.find(c=>c.id===id);
+const state={filtro:'todas', propostaOk:null, acordoAprovado:false, encaminhado:false, alvo:'A-101', andamentos:[
+  {d:'03/10/2026',t:'Ajuizamento',x:'Execução de título extrajudicial distribuída (processo 0021457-88.2026.8.17.2810).',id:'B-201'},
+  {d:'21/10/2026',t:'Citação',x:'Mandado de citação expedido.',id:'B-201'}]};
+
+/* ===================== LAYOUT ===================== */
+const LOGO=`<svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.2 4.2L19 7" stroke="#6B6054" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const n=k=>`<span class="n">${k}</span>`;
+const ROLES={
+  sindico:{nome:'Síndico',pessoa:'Marta Albuquerque',links:[['tl01','Painel de inadimplência','TL01'],['tl02','Cobranças','TL02'],['tl06','Propostas de acordo','TL06'],['tl07','Encaminhar ao advogado','TL07']]},
+  adm:{nome:'Administradora',pessoa:'Gestão Predial (operador)',links:[['tl02','Cobranças','TL02'],['tl03','Detalhe da cobrança','TL03']]},
+  adv:{nome:'Advogado',pessoa:'Dr. André Câmara',links:[['tl08','Carteira judicial','TL08']]},
+};
+function shell(role,active,content){
+  const r=ROLES[role];
+  return `<div class="app"><aside class="side">
+   <div class="brand"><span class="logo">${LOGO}</span>Em Dia</div>
+   <div class="who">${r.nome}</div>
+   ${r.links.map(l=>`<a class="nav ${l[0]===active?'on':''}" href="#/${l[0]}"><small>${l[2]}</small>${l[1]}</a>`).join('')}
+   <div class="foot">Residencial Jardim das Mangueiras<br>${r.pessoa}<br><br><a href="#/">Trocar perfil</a></div>
+  </aside><main>${content}</main></div>`;
+}
+function topbar(code,title,sub,right=''){
+  return `<div class="top"><div><div class="crumb">${code}</div><h1>${title}</h1>${sub?`<p class="sub">${sub}</p>`:''}</div><div class="row">${right}</div></div>`;
+}
+function toast(msg){const t=document.getElementById('toast');t.innerHTML=msg;t.classList.add('on');clearTimeout(window._tt);window._tt=setTimeout(()=>t.classList.remove('on'),4200)}
+function modal(html){document.getElementById('modalbox').innerHTML=html;document.getElementById('modal').classList.add('on')}
+function closeModal(){document.getElementById('modal').classList.remove('on')}
+document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+
+/* ===================== TELAS ===================== */
+const V={};
+V.home=()=>`<div class="home">
+ <div class="hero"><span class="logo">${LOGO}</span><div><h1 style="margin:0">Em Dia</h1><div class="mut">Cobrança condominial organizada, do vencimento à quitação</div></div></div>
+ <p class="sub">Protótipo navegável da N2 de Análise e Projeto de Sistemas · Apolo Lins Mendes · Os dados são fictícios.</p>
+ <div class="roles">
+  <a class="role" href="#/tl01"><span class="tag">Síndico</span><b>Marta</b><span class="mut">Painel, decisão sobre acordos e encaminhamento ao advogado</span></a>
+  <a class="role" href="#/tl02?p=adm"><span class="tag">Administradora</span><b>Gestão Predial</b><span class="mut">Cobranças, régua de avisos e registro de pagamentos</span></a>
+  <a class="role" href="#/tl04"><span class="tag">Condômino</span><b>Rafael · C-203</b><span class="mut">Consulta do débito e proposta de parcelamento</span></a>
+  <a class="role" href="#/tl08"><span class="tag">Advogado</span><b>Dr. André</b><span class="mut">Dossiês recebidos e andamento judicial</span></a>
+ </div>
+ <div class="flow"><b>Roteiro sugerido (fluxo principal do MVP)</b>
+  <ol><li>Condômino: abra <a href="#/tl04">Meu débito (TL04)</a> e toque em <i>Propor parcelamento</i>.</li>
+  <li>Em <a href="#/tl05">Propor acordo (TL05)</a>, teste uma entrada abaixo de 20% para ver a mensagem de erro; depois envie com 20% e 6 parcelas.</li>
+  <li>Síndico: em <a href="#/tl06">Análise da proposta (TL06)</a>, confira as regras e aprove.</li>
+  <li>Veja a cobrança C-203 em <a href="#/tl03">Detalhe da cobrança (TL03)</a> com a situação <i>Acordo ativo</i> e as parcelas geradas.</li>
+  <li>Opcional: <a href="#/tl07">Encaminhar ao advogado (TL07)</a> e <a href="#/tl08">Carteira judicial (TL08)</a>.</li></ol></div>
+</div>`;
+
+V.tl01=()=>{
+  const cont={};COB.forEach(c=>cont[c.sit]=(cont[c.sit]||0)+1);
+  const dist=[['Em aberto',9,'#C98C7E'],['Notificada',11,'#D8B56A'],['Em negociação',2,'#8FA0B5'],['Acordo ativo',6,'#A1B0AB'],['Acordo descumprido',2,'#B86A5A'],['Judicializada',4,'#929487']];
+  const mx=11;
+  return shell('sindico','tl01', topbar('TL01 · Síndico','Painel de inadimplência','Atualizado hoje, 01/12/2026, com encargos calculados pela convenção',`<a class="btn sec" href="#/tl02">Ver cobranças</a>`)+`
+  <div class="grid g4" data-n="1">${n(1)}
+   <div class="card kpi"><div class="lab">Unidades inadimplentes</div><div class="val">14,2%</div><div class="meta">34 de 240 · meta 8% (RN01)</div><div class="bar"><i style="width:56%"></i></div></div>
+   <div class="card kpi"><div class="lab">Total a receber</div><div class="val">R$ 186,4 mil</div><div class="meta">19 unidades com mais de 90 dias</div></div>
+   <div class="card kpi"><div class="lab">Recuperado por acordo (90+ dias)</div><div class="val">9%</div><div class="meta">meta 35% (RN02)</div><div class="bar"><i style="width:26%"></i></div></div>
+   <div class="card kpi"><div class="lab">Aguardando sua decisão</div><div class="val">2</div><div class="meta">propostas de acordo · prazo de 5 dias úteis</div></div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+   <div class="card" data-n="2">${n(2)}<h2>Cobranças por situação</h2>
+    ${dist.map(d=>`<div class="hbar"><span>${d[0]}</span><span class="tr"><i style="width:${d[1]/mx*100}%;background:${d[2]}"></i></span><b>${d[1]}</b></div>`).join('')}
+    <div class="mut" style="margin-top:10px">Idade da dívida: 31 a 60 dias, 10 unidades · 61 a 90 dias, 5 · mais de 90 dias, 19</div>
+   </div>
+   <div class="grid">
+    <div class="card" data-n="3">${n(3)}<h2>Requer sua decisão</h2><div class="list">
+     <div class="item"><div><b>C-203 · Rafael Nunes</b><div class="mut">Entrada de 20% + 6 parcelas · recebida em 28/11</div></div><a class="btn" href="#/tl06">Analisar</a></div>
+     <div class="item"><div><b>B-402 · Tiago Moura</b><div class="mut">Entrada de 25% + 3 parcelas · recebida em 30/11</div></div><a class="btn sec" href="#/tl06">Analisar</a></div>
+    </div></div>
+    <div class="card" data-n="4">${n(4)}<h2>Aptas a encaminhar ao advogado</h2><div class="list">
+     <div class="item"><div><b>A-101 · Diego Amorim</b><div class="mut">9 taxas · 263 dias · notificada com ciência</div></div><a class="btn sec" href="#/tl07">Encaminhar</a></div>
+     <div class="item"><div><b>E-207 · Paulo Siqueira</b><div class="mut">Acordo descumprido · parcela vencida há 34 dias</div></div><a class="btn sec" href="#/tl07">Encaminhar</a></div>
+    </div></div>
+   </div>
+  </div>`);
+};
+
+V.tl02=(q)=>{
+  const role=q.p==='adm'?'adm':'sindico';
+  const f=state.filtro;
+  const rows=COB.filter(c=>f==='todas'||c.sit===f);
+  return shell(role,'tl02', topbar('TL02 · Administradora e síndico','Cobranças','Uma cobrança por unidade em atraso · clique em uma linha para ver o detalhe',
+   `<button class="btn sec" data-n="2" onclick="importar()">${n(2)}Importar taxas (planilha)</button>`)+`
+  <div class="filters" data-n="1">${n(1)}
+   ${[['todas','Todas'],...Object.entries(SIT).map(([k,v])=>[k,v[0]])].map(([k,l])=>`<button class="fchip ${f===k?'on':''}" onclick="state.filtro='${k}';render()">${l}</button>`).join('')}
+  </div>
+  <div class="card" style="padding:6px 10px" data-n="3">${n(3)}<table class="t"><thead><tr><th>Unidade</th><th>Condômino</th><th>Situação</th><th class="num">Taxas</th><th class="num">Débito atualizado</th><th>Última ação</th></tr></thead><tbody>
+   ${rows.map(c=>{const d=debito(c);return `<tr class="click" onclick="location.hash='#/tl03?id=${c.id}'"><td><b>${c.id}</b></td><td>${c.nome}</td><td>${chip(c.sit)}</td><td class="num">${c.comps.length}</td><td class="num">${c.sit==='quitada'?'R$ 0,00':brl(d.total)}</td><td class="mut">${c.ultima}</td></tr>`}).join('') || `<tr><td colspan="6" class="mut" style="text-align:center;padding:24px">Nenhuma cobrança nesta situação.</td></tr>`}
+  </tbody></table></div>
+  <div class="note" style="margin-top:14px" data-n="4">${n(4)}<b>Régua de cobrança automática:</b> hoje serão enviados 5 lembretes (D+5) e 2 notificações formais (D+30). As mensagens são individuais e nunca citam o débito de outra unidade.</div>`);
+};
+window.importar=()=>modal(`<h2>Importar taxas vencidas</h2><p class="mut">Envie a planilha exportada pela administradora (.xlsx ou .csv) com unidade, competência, vencimento e valor.</p>
+ <div class="drop">Arraste o arquivo aqui<br><b>taxas_novembro_2026.xlsx</b></div>
+ <div class="row between"><button class="btn ghost" onclick="closeModal()">Cancelar</button><button class="btn" onclick="closeModal();toast('<b>Importação concluída.</b> 38 taxas lidas, 12 vencidas registradas, 2 novas cobranças abertas e 1 linha recusada (unidade G-999 não existe).')">Importar</button></div>`);
+
+V.tl03=(q)=>{
+  const c=byId(q.id||'C-203');const d=debito(c);
+  const role=q.p==='adm'?'adm':'adm';
+  const sit=(c.id==='C-203'&&state.acordoAprovado)?'acordo':c.sit;
+  const ev=[
+   ['15/08/2026','Lembrete enviado por e-mail','Régua automática D+5'],
+   ['09/09/2026','Notificação formal enviada por WhatsApp','Régua automática D+30'],
+   ['09/09/2026 14:32','Ciência registrada','Condômino abriu a notificação pelo link'],
+  ];
+  if(c.id==='C-203'){ev.push(['28/11/2026','Proposta de acordo recebida','Entrada de 20% + 6 parcelas']); if(state.acordoAprovado) ev.push(['01/12/2026','Acordo aprovado pela síndica','Cobrança passou para Acordo ativo']);}
+  const parc = (c.id==='C-203'&&state.acordoAprovado)?parcelas(d.total,0.2,6):null;
+  return shell('adm','tl03', topbar('TL03 · Administradora',`Cobrança ${c.id} · ${c.nome}`,`Débito calculado em 01/12/2026 · multa de 2%, juros de 1% ao mês pro rata e correção pelo INPC`,
+   `<span data-n="1">${n(1)}${chip(sit)}</span>`)+`
+  <div class="grid g2">
+   <div class="card" data-n="2">${n(2)}<h2>Taxas e memória de cálculo</h2>
+    <table class="t"><thead><tr><th>Competência</th><th class="num">Dias</th><th class="num">Valor</th><th class="num">Correção</th><th class="num">Multa</th><th class="num">Juros</th><th class="num">Total</th></tr></thead><tbody>
+    ${d.ts.map(t=>`<tr><td>${MESES[+t.comp.slice(5)-1]}/${t.comp.slice(0,4)}</td><td class="num">${t.dias}</td><td class="num">${brl(t.v)}</td><td class="num">${brl(t.corr)}</td><td class="num">${brl(t.multa)}</td><td class="num">${brl(t.juros)}</td><td class="num"><b>${brl(t.total)}</b></td></tr>`).join('')}
+    <tr><td colspan="6"><b>Débito atualizado</b></td><td class="num"><b>${brl(d.total)}</b></td></tr></tbody></table>
+    ${parc?`<h2 style="margin-top:18px">Parcelas do acordo</h2><table class="t"><thead><tr><th>Parcela</th><th>Vencimento</th><th class="num">Valor</th><th>Situação</th></tr></thead><tbody>${parc.map(p=>`<tr><td>${p.n}</td><td>${p.venc}</td><td class="num">${brl(p.v)}</td><td><span class="chip s-notificada">A vencer</span></td></tr>`).join('')}</tbody></table>`:''}
+   </div>
+   <div class="grid" style="align-content:start">
+    <div class="card" data-n="3">${n(3)}<h2>Linha do tempo</h2><ul class="timeline">${ev.map(e=>`<li><b>${e[1]}</b><span class="mut">${e[0]} · ${e[2]}</span></li>`).join('')}</ul>
+     <div class="mut">Registros permanentes: nenhum evento pode ser apagado (RNF05).</div></div>
+    <div class="card" data-n="4">${n(4)}<h2>Ações</h2><div class="list">
+     <button class="btn" onclick="pagar('${c.id}',${d.total})">Registrar pagamento</button>
+     <button class="btn sec" ${c.ciencia?'disabled title="Notificação formal já enviada e com ciência"':''}>Enviar notificação formal</button>
+     <div class="mut">Contato: r*****@email.com · (81) 9****-1203</div></div></div>
+   </div>
+  </div>`);
+};
+function parcelas(total,ent,np){const e=+(total*ent).toFixed(2);const v=+((total-e)/np).toFixed(2);const out=[{n:'Entrada',venc:'10/12/2026',v:e}];for(let i=1;i<=np;i++){const m=(11+i)%12, a=2026+Math.floor((11+i)/12);out.push({n:`${i}/${np}`,venc:`10/${String(m+1).padStart(2,'0')}/${a}`,v})}return out}
+window.pagar=(id,total)=>modal(`<h2>Registrar pagamento · ${id}</h2>
+ <label class="l">Valor recebido</label><input class="input" id="pv" value="${total.toFixed(2).replace('.',',')}">
+ <label class="l">Data do crédito</label><input class="input" value="01/12/2026">
+ <label class="l">Forma</label><select><option>Boleto da administradora</option><option>Pix na conta do condomínio</option><option>Depósito</option></select>
+ <div id="perr"></div>
+ <div class="row between" style="margin-top:16px"><button class="btn ghost" onclick="closeModal()">Cancelar</button><button class="btn" onclick="confPag(${total})">Confirmar</button></div>`);
+window.confPag=(total)=>{const v=parseFloat(document.getElementById('pv').value.replace('.','').replace(',','.'));
+ if(isNaN(v)||v<=0){document.getElementById('perr').innerHTML='<div class="warn" style="margin-top:12px">Informe um valor maior que zero.</div>';return}
+ closeModal(); toast(v>=total?'<b>Pagamento registrado.</b> O valor cobre o débito atualizado e a cobrança foi marcada como Quitada (RGN05).':`<b>Pagamento parcial registrado.</b> Saldo restante de ${brl(total-v)}; a cobrança continua aberta.`)};
+
+function phone(content){return `<div class="phone"><div class="bar0"></div><div class="hd"><div class="brand"><span class="logo">${LOGO}</span>Em Dia</div><div style="font-size:13px;opacity:.85">Residencial Jardim das Mangueiras</div></div><div class="bd">${content}</div></div>`}
+V.tl04=()=>{const c=byId('C-203');const d=debito(c);
+ return `<div class="home" style="max-width:1000px"><div class="row between" style="margin-bottom:18px"><div><div class="crumb">TL04 · Condômino (celular)</div><h1>Meu débito</h1></div><a class="btn ghost" href="#/">Trocar perfil</a></div>
+ <div class="phonewrap">${phone(`
+  <div data-n="1">${n(1)}<div class="mut">Olá, Rafael · Unidade C-203</div><div class="mut" style="margin-top:12px">Débito atualizado em 01/12/2026</div><div class="big">${brl(d.total)}</div>${chip(state.acordoAprovado?'acordo':'negociacao')}</div>
+  <div style="margin:16px 0 8px;font-weight:600" data-n="2">${n(2)}${d.ts.length} taxas em aberto</div>
+  ${d.ts.map(t=>`<details class="taxa"><summary><span>${MESES[+t.comp.slice(5)-1]}/${t.comp.slice(0,4)}</span><span>${brl(t.total)}</span></summary>
+   <div style="margin-top:8px"><div class="kv"><span>Valor da taxa</span><span>${brl(t.v)}</span></div><div class="kv"><span>Correção (INPC)</span><span>${brl(t.corr)}</span></div><div class="kv"><span>Multa de 2%</span><span>${brl(t.multa)}</span></div><div class="kv"><span>Juros (${t.dias} dias)</span><span>${brl(t.juros)}</span></div></div></details>`).join('')}
+  <div class="list" style="margin-top:14px" data-n="3">${n(3)}
+   <a class="btn full" style="text-align:center;text-decoration:none" href="#/tl05">Propor parcelamento</a>
+   <button class="btn sec full" onclick="toast('Solicitação enviada. A administradora enviará o boleto à vista para o seu e-mail.')">Pagar à vista</button></div>
+  <div class="note" style="margin-top:14px" data-n="4">${n(4)}Só você vê esta página. Os dados da sua unidade não são exibidos a outros moradores.</div>`)}
+  <div class="side-note card"><h3>O que esta tela demonstra</h3><p class="mut">RF04 e UC04: o condômino vê o débito detalhado, calculado pelas mesmas regras usadas pela administradora (RGN01). Toque em uma taxa para abrir a memória de cálculo.</p><p class="mut">Layout pensado para celulares a partir de 360 px (RNF03).</p></div>
+ </div></div>`};
+
+V.tl05=()=>{const d=debito(byId('C-203'));
+ if(state.propostaOk) return `<div class="home" style="max-width:1000px"><div class="crumb">TL05 · Condômino (celular)</div><h1>Propor acordo</h1><div class="phonewrap" style="margin-top:18px">${phone(`
+  <div class="ok"><b>Proposta enviada.</b><br>Entrada de ${brl(state.propostaOk.e)} + ${state.propostaOk.np} parcelas de ${brl(state.propostaOk.p)}. A síndica responde em até 5 dias úteis e você será avisado por WhatsApp.</div>
+  <a class="btn sec full" style="display:block;text-align:center;text-decoration:none;margin-top:14px" href="#/tl04">Voltar ao meu débito</a>
+  <a class="btn full" style="display:block;text-align:center;text-decoration:none;margin-top:10px" href="#/tl06">Ver como síndico (TL06)</a>`)}</div></div>`;
+ return `<div class="home" style="max-width:1000px"><div class="row between" style="margin-bottom:18px"><div><div class="crumb">TL05 · Condômino (celular)</div><h1>Propor acordo</h1></div><a class="btn ghost" href="#/tl04">Voltar</a></div>
+ <div class="phonewrap">${phone(`
+  <div data-n="1">${n(1)}<div class="mut">Débito atualizado</div><div style="font-size:24px;font-weight:700">${brl(d.total)}</div></div>
+  <div data-n="2">${n(2)}<label class="l">Entrada (<span id="ep">20</span>% · <span id="ev"></span>)</label><input type="range" id="ent" min="5" max="60" value="20" oninput="sim(${d.total})">
+  <label class="l">Número de parcelas</label><select id="np" onchange="sim(${d.total})">${Array.from({length:15},(_,i)=>i+2).map(i=>`<option ${i===6?'selected':''}>${i}</option>`).join('')}</select>
+  <label class="l">Vencimento da entrada</label><input class="input" value="10/12/2026"></div>
+  <div class="card" style="margin-top:14px;padding:14px" data-n="3">${n(3)}<div class="kv"><span>Parcelas de</span><b id="pv2" style="color:var(--ink);font-size:18px"></b></div><div class="kv"><span>Total do acordo</span><span>${brl(d.total)}</span></div></div>
+  <div id="erros" data-n="4">${n(4)}</div>
+  <button class="btn full" style="margin-top:12px" data-n="5" onclick="enviar(${d.total})">${n(5)}Enviar proposta</button>
+  <div class="mut" style="margin-top:10px">Regras aprovadas em assembleia: entrada mínima de 20%, até 12 parcelas e parcela mínima de R$ 150,00.</div>`)}
+  <div class="side-note card"><h3>Teste o fluxo de exceção</h3><p class="mut">Arraste a entrada para menos de 20% ou escolha mais de 12 parcelas: o botão continua visível, mas o envio é bloqueado com a mensagem da regra (RGN03, CA05.2).</p></div>
+ </div></div>`};
+window.sim=(total)=>{const e=+document.getElementById('ent').value/100,np=+document.getElementById('np').value;
+ const ev=+(total*e).toFixed(2),p=+((total-ev)/np).toFixed(2);
+ document.getElementById('ep').textContent=Math.round(e*100);document.getElementById('ev').textContent=brl(ev);document.getElementById('pv2').textContent=brl(p);
+ const errs=[];if(e<CONV.entradaMin)errs.push(`A entrada mínima é de 20% do débito (${brl(total*0.2)}).`);if(np>CONV.maxParc)errs.push('O parcelamento aceita no máximo 12 parcelas.');if(p<CONV.parcMin)errs.push('Cada parcela precisa ser de pelo menos R$ 150,00.');
+ document.getElementById('erros').innerHTML=n(4)+(errs.length?`<div class="warn" style="margin-top:12px">${errs.join('<br>')}</div>`:'');return {errs,ev,p,np}};
+window.enviar=(total)=>{const r=sim(total);if(r.errs.length){toast('Ajuste a proposta: ela está fora das regras do condomínio.');return}state.propostaOk={e:r.ev,p:r.p,np:r.np};render()};
+
+V.tl06=()=>{const d=debito(byId('C-203'));const pr=state.propostaOk||{e:+(d.total*0.2).toFixed(2),np:6,p:+((d.total-d.total*0.2)/6).toFixed(2)};
+ const regras=[[pr.e>=d.total*0.2-0.01,`Entrada de ${brl(pr.e)} (mínimo 20%: ${brl(d.total*0.2)})`],[pr.np<=12,`${pr.np} parcelas (máximo 12)`],[pr.p>=150,`Parcela de ${brl(pr.p)} (mínimo R$ 150,00)`]];
+ return shell('sindico','tl06', topbar('TL06 · Síndico','Análise da proposta · C-203','Rafael Nunes · recebida em 28/11/2026 · responder até 05/12/2026')+`
+ ${state.acordoAprovado?`<div class="ok" style="margin-bottom:16px"><b>Acordo aprovado.</b> A cobrança C-203 passou para Acordo ativo e ${pr.np} parcelas foram geradas. <a href="#/tl03?id=C-203">Ver cobrança</a></div>`:''}
+ <div class="grid g2">
+  <div class="card" data-n="1">${n(1)}<h2>Proposta</h2>
+   <div class="kv"><span>Débito atualizado</span><b style="color:var(--ink)">${brl(d.total)}</b></div>
+   <div class="kv"><span>Entrada em 10/12/2026</span><b style="color:var(--ink)">${brl(pr.e)}</b></div>
+   <div class="kv"><span>Parcelas</span><b style="color:var(--ink)">${pr.np} × ${brl(pr.p)}</b></div>
+   <div class="kv"><span>Taxas incluídas</span><span>ago/2026 a nov/2026</span></div>
+   <h2 style="margin-top:18px">Conferência com as regras (RGN03)</h2><div data-n="2">${n(2)}
+   ${regras.map(r=>`<div class="rule ${r[0]?'pass':'fail'}"><span class="ic">${r[0]?'✓':'!'}</span>${r[1]}</div>`).join('')}</div>
+  </div>
+  <div class="grid" style="align-content:start">
+   <div class="card" data-n="3">${n(3)}<h2>Histórico do condômino</h2><div class="kv"><span>Acordos anteriores</span><span>Nenhum</span></div><div class="kv"><span>Notificação formal</span><span>Ciência em 09/09/2026</span></div><div class="kv"><span>Pagamentos no último ano</span><span>8 de 12 em dia</span></div></div>
+   <div class="card" data-n="4">${n(4)}<h2>Decisão</h2>
+    <div class="list"><button class="btn" ${state.acordoAprovado?'disabled':''} onclick="state.acordoAprovado=true;render();toast('<b>Acordo aprovado.</b> Rafael será avisado por WhatsApp.')">Aprovar acordo</button>
+    <button class="btn danger" ${state.acordoAprovado?'disabled':''} onclick="recusar()">Recusar</button></div>
+    <div class="mut" style="margin-top:10px">Ao recusar, informe o motivo: o condômino recebe a resposta e pode enviar nova proposta.</div></div>
+  </div>
+ </div>`)};
+window.recusar=()=>modal(`<h2>Recusar proposta · C-203</h2><label class="l">Motivo (obrigatório)</label><textarea class="input" id="mot" rows="3"></textarea><div id="merr"></div>
+ <div class="row between" style="margin-top:14px"><button class="btn ghost" onclick="closeModal()">Cancelar</button><button class="btn danger" onclick="if(!document.getElementById('mot').value.trim()){document.getElementById('merr').innerHTML='<div class=&quot;warn&quot; style=&quot;margin-top:10px&quot;>Escreva o motivo da recusa.</div>';return}closeModal();toast('Proposta recusada. A cobrança voltou para Notificada.')">Confirmar recusa</button></div>`);
+
+V.tl07=()=>{const c=byId(state.alvo);const d=debito(c);const bloq=!!c.nonotif;
+ const docs=[['Memória de cálculo atualizada',true],['Convenção do condomínio',true],['Ata da assembleia que aprovou o orçamento',true],['Notificação formal com ciência registrada',!bloq],['Cadastro do devedor e da unidade',true]];
+ return shell('sindico','tl07', topbar('TL07 · Síndico','Encaminhar ao advogado','Gera o dossiê e entrega o caso ao escritório responsável')+`
+ <div class="grid g2">
+  <div class="card" data-n="1">${n(1)}<h2>Cobrança</h2>
+   <select onchange="state.alvo=this.value;state.encaminhado=false;render()">${['A-101','E-207','D-305'].map(i=>`<option value="${i}" ${i===state.alvo?'selected':''}>${i} · ${byId(i).nome} · ${SIT[byId(i).sit][0]}</option>`).join('')}</select>
+   <div style="margin-top:14px"><div class="kv"><span>Taxas em atraso</span><span>${c.comps.length}</span></div><div class="kv"><span>Atraso da taxa mais antiga</span><span>${d.dias} dias</span></div><div class="kv"><span>Débito atualizado</span><b style="color:var(--ink)">${brl(d.total)}</b></div></div>
+   <label class="l">Advogado responsável</label><select><option>Dr. André Câmara · OAB/PE (fictício)</option></select>
+  </div>
+  <div class="card" data-n="2">${n(2)}<h2>Conteúdo do dossiê</h2>
+   ${docs.map(x=>`<div class="rule ${x[1]?'pass':'fail'}"><span class="ic">${x[1]?'✓':'!'}</span>${x[0]}</div>`).join('')}
+   <div data-n="3" style="margin-top:14px">${n(3)}
+   ${bloq?`<div class="warn"><b>Encaminhamento bloqueado.</b> Esta cobrança não tem notificação formal com ciência registrada e a taxa mais antiga não completou 90 dias de atraso (RGN02). Envie a notificação pela tela da cobrança.</div>`:
+   state.encaminhado?`<div class="ok"><b>Dossiê enviado ao advogado.</b> A cobrança ${c.id} passou para Judicializada. Protocolo EMD-2026-0147.</div>`:
+   `<button class="btn full" onclick="state.encaminhado=true;render();toast('Dossiê gerado em PDF e enviado ao Dr. André.')">Gerar dossiê e encaminhar</button>`}</div>
+  </div>
+ </div>`)};
+
+V.tl08=()=>{const casos=[['A-101','Diego Amorim',state.encaminhado&&state.alvo==='A-101'?'Recebido hoje':'Recebido em 25/11','Aguardando ajuizamento'],['B-201','Fernanda Rocha','Recebido em 22/09','Judicializada']];
+ const sel=state.casoSel||'B-201';
+ return shell('adv','tl08', topbar('TL08 · Advogado','Carteira judicial','Casos encaminhados pelo Residencial Jardim das Mangueiras')+`
+ <div class="grid g2">
+  <div class="card" data-n="1">${n(1)}<h2>Casos recebidos</h2><table class="t"><thead><tr><th>Unidade</th><th>Devedor</th><th>Dossiê</th><th>Situação</th></tr></thead><tbody>
+   ${casos.map(k=>`<tr class="click" onclick="state.casoSel='${k[0]}';render()" style="${k[0]===sel?'background:#FAF9F6':''}"><td><b>${k[0]}</b></td><td>${k[1]}</td><td class="mut">${k[2]}</td><td>${chip('judicial')}</td></tr>`).join('')}</tbody></table>
+   <button class="btn sec" style="margin-top:14px" data-n="2" onclick="toast('Download simulado: dossie_${sel}.pdf (memória de cálculo, convenção, ata, notificação e cadastro).')">${n(2)}Baixar dossiê ${sel}</button>
+  </div>
+  <div class="grid" style="align-content:start">
+   <div class="card" data-n="3">${n(3)}<h2>Registrar andamento · ${sel}</h2>
+    <label class="l">Tipo</label><select id="tp"><option>Ajuizamento</option><option>Citação</option><option>Acordo judicial</option><option>Quitação</option><option>Extinção sem pagamento</option></select>
+    <label class="l">Data</label><input class="input" id="dta" value="01/12/2026">
+    <label class="l">Número do processo e observação</label><input class="input" id="obs" placeholder="Ex.: 0000000-00.2026.8.17.2810 · distribuída à 2ª Vara Cível">
+    <div id="aerr"></div>
+    <button class="btn" style="margin-top:14px" onclick="andamento('${sel}')">Registrar</button></div>
+   <div class="card" data-n="4">${n(4)}<h2>Histórico judicial</h2><ul class="timeline">${state.andamentos.filter(a=>a.id===sel).map(a=>`<li><b>${a.t}</b><span class="mut">${a.d} · ${a.x}</span></li>`).join('')||'<li><b>Sem andamentos</b><span class="mut">Registre o ajuizamento quando distribuir a ação.</span></li>'}</ul></div>
+  </div>
+ </div>`)};
+window.andamento=(id)=>{const o=document.getElementById('obs').value.trim();if(!o){document.getElementById('aerr').innerHTML='<div class="warn" style="margin-top:10px">Descreva o andamento ou informe o número do processo.</div>';return}
+ const t=document.getElementById('tp').value;state.andamentos.push({d:document.getElementById('dta').value,t,x:o,id});render();
+ toast(t==='Quitação'?'<b>Quitação registrada.</b> A cobrança foi marcada como Quitada.':'Andamento registrado e visível para o síndico.')};
+
+/* ===================== ROTEADOR ===================== */
+function parse(){const h=location.hash.replace(/^#\/?/,'');const [p,qs]=h.split('?');const q={};(qs||'').split('&').filter(Boolean).forEach(kv=>{const [k,v]=kv.split('=');q[k]=decodeURIComponent(v||'')});return {p:p||'home',q}}
+function render(){const {p,q}=parse();const fn=V[p]||V.home;document.getElementById('root').innerHTML=fn(q);
+ if(p==='tl05'&&!state.propostaOk){sim(debito(byId('C-203')).total)}
+ document.title='Em Dia · '+(p==='home'?'Protótipo navegável':p.toUpperCase())}
+if(new URLSearchParams(location.search).get('wf'))document.body.classList.add('wf');
+window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});render();
+</script>
+</body>
+</html>

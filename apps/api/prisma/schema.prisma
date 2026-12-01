@@ -1,0 +1,417 @@
+// Em Dia · modelo de dados (a partir do diagrama de classes do D03)
+// Valores monetários sempre em DECIMAL(12,2). Datas de negócio como DATE (fuso America/Recife).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Perfil {
+  SINDICO
+  ADMINISTRADORA
+  ADVOGADO
+}
+
+enum SituacaoCobranca {
+  EM_ABERTO
+  NOTIFICADA
+  EM_NEGOCIACAO
+  ACORDO_ATIVO
+  ACORDO_DESCUMPRIDO
+  JUDICIALIZADA
+  QUITADA
+  ENCERRADA
+}
+
+enum SituacaoProposta {
+  PENDENTE
+  APROVADA
+  RECUSADA
+}
+
+enum SituacaoParcela {
+  A_VENCER
+  PAGA
+  VENCIDA
+}
+
+enum TipoNotificacao {
+  LEMBRETE
+  FORMAL
+}
+
+enum CanalMensagem {
+  EMAIL
+  WHATSAPP
+  OUTBOX
+}
+
+enum FormaPagamento {
+  BOLETO
+  PIX
+  DEPOSITO
+}
+
+enum TipoAndamento {
+  RECEBIMENTO
+  AJUIZAMENTO
+  CITACAO
+  ACORDO_JUDICIAL
+  QUITACAO
+  EXTINCAO
+  OUTRO
+}
+
+enum TipoArquivo {
+  CONVENCAO
+  ATA
+  DOSSIE
+  PLANILHA
+}
+
+model Condominio {
+  id                     String  @id @default(cuid())
+  nome                   String
+  cnpj                   String  @unique
+  cidade                 String
+  uf                     String  @db.Char(2)
+  valorTaxa              Decimal @db.Decimal(12, 2)
+  diaVencimento          Int
+  // Parâmetros da convenção (RGN01 e RGN03), em fração: 0.0200 = 2%
+  percentualMulta        Decimal @db.Decimal(6, 4)
+  jurosMensal            Decimal @db.Decimal(6, 4)
+  indiceCorrecao         String  @default("INPC")
+  entradaMinima          Decimal @db.Decimal(6, 4)
+  maxParcelas            Int
+  parcelaMinima          Decimal @db.Decimal(12, 2)
+  prazoRespostaDiasUteis Int     @default(5)
+  // Régua de cobrança (US03): dias após o vencimento
+  reguaLembreteDias      Int     @default(5)
+  reguaNotificacaoDias   Int     @default(30)
+  reguaAtiva             Boolean @default(true)
+  convencaoArquivoId     String? @unique
+  ataArquivoId           String? @unique
+
+  convencaoArquivo Arquivo?         @relation("Convencao", fields: [convencaoArquivoId], references: [id])
+  ataArquivo       Arquivo?         @relation("Ata", fields: [ataArquivoId], references: [id])
+  unidades         Unidade[]
+  usuarios         Usuario[]
+  indicadores      IndicadorPainel?
+  importacoes      Importacao[]
+}
+
+model Unidade {
+  id           String @id @default(cuid())
+  condominioId String
+  bloco        String
+  numero       String
+  /// Código de exibição, ex.: "C-203"
+  codigo       String
+
+  condominio         Condominio           @relation(fields: [condominioId], references: [id])
+  condominos         Condomino[]
+  cobrancas          Cobranca[]
+  taxas              TaxaCondominial[]
+  codigosVerificacao CodigoVerificacao[]
+
+  @@unique([condominioId, codigo])
+}
+
+model Condomino {
+  id        String  @id @default(cuid())
+  unidadeId String
+  nome      String
+  cpf       String
+  email     String?
+  telefone  String?
+  titular   Boolean @default(true)
+
+  unidade Unidade  @relation(fields: [unidadeId], references: [id])
+  usuario Usuario?
+
+  @@index([unidadeId])
+}
+
+model Usuario {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  nome         String
+  senhaHash    String
+  perfil       Perfil
+  condominioId String
+  /// Relação 0..1 do D03 (não usada pelo condômino, que entra por link)
+  condominoId  String?  @unique
+  oab          String?
+  ativo        Boolean  @default(true)
+  criadoEm     DateTime @default(now()) @db.Timestamptz(3)
+
+  condominio        Condominio          @relation(fields: [condominioId], references: [id])
+  condomino         Condomino?          @relation(fields: [condominoId], references: [id])
+  casosJudiciais    Cobranca[]          @relation("Advogado")
+  pagamentos        Pagamento[]
+  andamentos        AndamentoJudicial[]
+  decisoesPropostas PropostaAcordo[]
+}
+
+model TaxaCondominial {
+  id            String   @id @default(cuid())
+  unidadeId     String
+  cobrancaId    String
+  competencia   String   @db.Char(7)
+  vencimento    DateTime @db.Date
+  valorOriginal Decimal  @db.Decimal(12, 2)
+  importacaoId  String?
+  criadoEm      DateTime @default(now()) @db.Timestamptz(3)
+
+  unidade    Unidade     @relation(fields: [unidadeId], references: [id])
+  cobranca   Cobranca    @relation(fields: [cobrancaId], references: [id])
+  importacao Importacao? @relation(fields: [importacaoId], references: [id])
+
+  @@unique([unidadeId, competencia])
+  @@index([cobrancaId])
+}
+
+model Cobranca {
+  id                String           @id @default(cuid())
+  unidadeId         String
+  /// Só pode ser alterada pela máquina de estados (módulo cobrancas)
+  situacao          SituacaoCobranca @default(EM_ABERTO)
+  dataAbertura      DateTime         @db.Date
+  valorAtualizado   Decimal          @default(0) @db.Decimal(12, 2)
+  dataCalculo       DateTime?        @db.Date
+  calculoProvisorio Boolean          @default(false)
+  ultimaAcao        String?
+  advogadoId        String?
+  encaminhadaEm     DateTime?        @db.Timestamptz(3)
+  recebidaEm        DateTime?        @db.Timestamptz(3)
+  numeroProcesso    String?
+  criadoEm          DateTime         @default(now()) @db.Timestamptz(3)
+  atualizadoEm      DateTime         @updatedAt @db.Timestamptz(3)
+
+  unidade     Unidade             @relation(fields: [unidadeId], references: [id])
+  advogado    Usuario?            @relation("Advogado", fields: [advogadoId], references: [id])
+  taxas       TaxaCondominial[]
+  notificacoes Notificacao[]
+  propostas   PropostaAcordo[]
+  pagamentos  Pagamento[]
+  dossie      Dossie?
+  andamentos  AndamentoJudicial[]
+  eventos     EventoHistorico[]
+  mensagens   CaixaDeSaida[]
+
+  @@index([situacao])
+  @@index([unidadeId])
+  @@index([advogadoId])
+}
+
+model Notificacao {
+  id         String          @id @default(cuid())
+  cobrancaId String
+  tipo       TipoNotificacao
+  canal      CanalMensagem
+  dataEnvio  DateTime        @db.Timestamptz(3)
+  dataCiencia DateTime?      @db.Timestamptz(3)
+  /// Identificador do link assinado enviado (jti), para registrar a ciência
+  linkId     String?         @unique
+  mensagemId String?         @unique
+
+  cobranca Cobranca      @relation(fields: [cobrancaId], references: [id])
+  mensagem CaixaDeSaida? @relation(fields: [mensagemId], references: [id])
+
+  @@index([cobrancaId, tipo])
+}
+
+model PropostaAcordo {
+  id                 String           @id @default(cuid())
+  cobrancaId         String
+  valorDebito        Decimal          @db.Decimal(12, 2)
+  percentualEntrada  Decimal          @db.Decimal(6, 4)
+  valorEntrada       Decimal          @db.Decimal(12, 2)
+  numeroParcelas     Int
+  valorParcela       Decimal          @db.Decimal(12, 2)
+  valorUltimaParcela Decimal          @db.Decimal(12, 2)
+  dataEntrada        DateTime         @db.Date
+  situacao           SituacaoProposta @default(PENDENTE)
+  motivoRecusa       String?
+  criadaEm           DateTime         @default(now()) @db.Timestamptz(3)
+  prazoResposta      DateTime         @db.Date
+  decididaEm         DateTime?        @db.Timestamptz(3)
+  decididaPorId      String?
+
+  cobranca    Cobranca @relation(fields: [cobrancaId], references: [id])
+  decididaPor Usuario? @relation(fields: [decididaPorId], references: [id])
+  parcelas    Parcela[]
+
+  @@index([cobrancaId])
+  @@index([situacao])
+}
+
+model Parcela {
+  id         String          @id @default(cuid())
+  propostaId String
+  /// 0 = entrada; 1..n = parcelas
+  numero     Int
+  vencimento DateTime        @db.Date
+  valor      Decimal         @db.Decimal(12, 2)
+  situacao   SituacaoParcela @default(A_VENCER)
+  pagaEm     DateTime?       @db.Date
+
+  proposta   PropostaAcordo @relation(fields: [propostaId], references: [id])
+  pagamentos Pagamento[]
+
+  @@unique([propostaId, numero])
+}
+
+model Pagamento {
+  id              String         @id @default(cuid())
+  cobrancaId      String
+  parcelaId       String?
+  data            DateTime       @db.Date
+  valor           Decimal        @db.Decimal(12, 2)
+  forma           FormaPagamento
+  registradoPorId String?
+  criadoEm        DateTime       @default(now()) @db.Timestamptz(3)
+
+  cobranca      Cobranca @relation(fields: [cobrancaId], references: [id])
+  parcela       Parcela? @relation(fields: [parcelaId], references: [id])
+  registradoPor Usuario? @relation(fields: [registradoPorId], references: [id])
+
+  @@index([cobrancaId])
+}
+
+model Dossie {
+  id          String   @id @default(cuid())
+  cobrancaId  String   @unique
+  protocolo   String   @unique
+  dataGeracao DateTime @default(now()) @db.Timestamptz(3)
+  arquivoId   String   @unique
+
+  cobranca Cobranca @relation(fields: [cobrancaId], references: [id])
+  arquivo  Arquivo  @relation(fields: [arquivoId], references: [id])
+}
+
+model AndamentoJudicial {
+  id              String        @id @default(cuid())
+  cobrancaId      String
+  data            DateTime      @db.Date
+  tipo            TipoAndamento
+  numeroProcesso  String?
+  descricao       String
+  registradoPorId String?
+  criadoEm        DateTime      @default(now()) @db.Timestamptz(3)
+
+  cobranca      Cobranca @relation(fields: [cobrancaId], references: [id])
+  registradoPor Usuario? @relation(fields: [registradoPorId], references: [id])
+
+  @@index([cobrancaId])
+}
+
+/// Somente inserção (RNF05, ADR03): trigger no banco impede UPDATE e DELETE.
+model EventoHistorico {
+  id              String            @id @default(cuid())
+  cobrancaId      String
+  dataHora        DateTime          @default(now()) @db.Timestamptz(3)
+  usuarioId       String?
+  /// Quem executou, já descrito: "Marta Albuquerque (Síndico)", "Sistema", "Condômino da unidade"
+  usuario         String
+  estadoAnterior  SituacaoCobranca?
+  estadoNovo      SituacaoCobranca?
+  tipo            String
+  descricao       String
+  /// Conteúdo de mensagens enviadas e dados complementares (RNF05)
+  conteudo        Json?
+
+  cobranca Cobranca @relation(fields: [cobrancaId], references: [id], onDelete: Restrict)
+
+  @@index([cobrancaId, dataHora])
+}
+
+model IndiceMensal {
+  id          String   @id @default(cuid())
+  indice      String   @default("INPC")
+  competencia String   @db.Char(7)
+  /// Variação mensal em fração (0.00200000 = 0,2%)
+  variacao    Decimal  @db.Decimal(12, 8)
+  fonte       String
+  criadoEm    DateTime @default(now()) @db.Timestamptz(3)
+
+  @@unique([indice, competencia])
+}
+
+/// Mensagens enviadas (todas, inclusive as que foram por e-mail/WhatsApp), para a demo e auditoria.
+model CaixaDeSaida {
+  id           String        @id @default(cuid())
+  canal        CanalMensagem
+  destinatario String
+  assunto      String
+  corpo        String
+  link         String?
+  cobrancaId   String?
+  status       String        @default("ENVIADA")
+  erro         String?
+  criadoEm     DateTime      @default(now()) @db.Timestamptz(3)
+
+  cobranca     Cobranca?    @relation(fields: [cobrancaId], references: [id])
+  notificacao  Notificacao?
+
+  @@index([criadoEm])
+}
+
+/// Arquivos (dossiês, planilhas, convenção, ata). Conteúdo no Postgres ou chave no R2.
+model Arquivo {
+  id       String      @id @default(cuid())
+  nome     String
+  tipo     TipoArquivo
+  mime     String
+  tamanho  Int
+  storage  String      @default("PG")
+  chave    String?
+  conteudo Bytes?
+  criadoEm DateTime    @default(now()) @db.Timestamptz(3)
+
+  condominioConvencao Condominio? @relation("Convencao")
+  condominioAta       Condominio? @relation("Ata")
+  dossie              Dossie?
+  importacao          Importacao?
+}
+
+model Importacao {
+  id           String   @id @default(cuid())
+  condominioId String
+  arquivoId    String?  @unique
+  usuarioId    String?
+  resumo       Json
+  criadoEm     DateTime @default(now()) @db.Timestamptz(3)
+
+  condominio Condominio        @relation(fields: [condominioId], references: [id])
+  arquivo    Arquivo?          @relation(fields: [arquivoId], references: [id])
+  taxas      TaxaCondominial[]
+}
+
+/// Código de 6 dígitos para link expirado (CA04.2). Guardado como hash.
+model CodigoVerificacao {
+  id         String    @id @default(cuid())
+  unidadeId  String
+  codigoHash String
+  expiraEm   DateTime  @db.Timestamptz(3)
+  usadoEm    DateTime? @db.Timestamptz(3)
+  tentativas Int       @default(0)
+  criadoEm   DateTime  @default(now()) @db.Timestamptz(3)
+
+  unidade Unidade @relation(fields: [unidadeId], references: [id])
+
+  @@index([unidadeId, criadoEm])
+}
+
+/// Indicadores do painel pré-calculados (RNF01).
+model IndicadorPainel {
+  condominioId String   @id
+  dados        Json
+  atualizadoEm DateTime @db.Timestamptz(3)
+
+  condominio Condominio @relation(fields: [condominioId], references: [id])
+}

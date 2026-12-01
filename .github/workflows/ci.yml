@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: emdia
+          POSTGRES_PASSWORD: emdia
+          POSTGRES_DB: emdia
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U emdia" --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+    env:
+      DATABASE_URL: postgresql://emdia:emdia@localhost:5432/emdia?schema=public
+      REDIS_URL: redis://localhost:6379
+      JWT_SECRET: ci-jwt-secret-com-mais-de-16-caracteres
+      CONDOMINO_LINK_SECRET: ci-link-secret-com-mais-de-16-caracteres
+      DEMO_MODE: 'true'
+      DEMO_TODAY: '2026-12-01'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - name: Migrations
+        run: pnpm --filter api exec prisma migrate deploy
+      - run: pnpm test
+      - name: Cobertura do motor de cálculo (mínimo 80%)
+        run: pnpm --filter @emdia/shared test:coverage
