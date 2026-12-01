@@ -10,9 +10,9 @@ const PERFIS: Record<string, string> = {
   advogado: 'advogado@emdia.dev',
 };
 const DESTINO: Record<string, string> = {
-  SINDICO: '/propostas',
+  SINDICO: '/painel',
   ADMINISTRADORA: '/cobrancas',
-  ADVOGADO: '/',
+  ADVOGADO: '/judicial',
 };
 
 export default function Login() {

@@ -23,8 +23,11 @@ const MENU: Record<Perfil, { nome: string; pessoa: string; links: [string, strin
     nome: 'Síndico',
     pessoa: 'Marta Albuquerque',
     links: [
+      ['/painel', 'Painel de inadimplência', 'TL01'],
       ['/cobrancas', 'Cobranças', 'TL02'],
       ['/propostas', 'Propostas de acordo', 'TL06'],
+      ['/encaminhar', 'Encaminhar ao advogado', 'TL07'],
+      ['/caixa-de-saida', 'Caixa de saída', 'Demo'],
     ],
   },
   ADMINISTRADORA: {
@@ -35,7 +38,11 @@ const MENU: Record<Perfil, { nome: string; pessoa: string; links: [string, strin
       ['/caixa-de-saida', 'Caixa de saída', 'Demo'],
     ],
   },
-  ADVOGADO: { nome: 'Advogado', pessoa: 'Dr. André Câmara', links: [] },
+  ADVOGADO: {
+    nome: 'Advogado',
+    pessoa: 'Dr. André Câmara',
+    links: [['/judicial', 'Carteira judicial', 'TL08']],
+  },
 };
 
 export function Shell({
