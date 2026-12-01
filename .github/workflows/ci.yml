@@ -42,5 +42,7 @@ jobs:
       - name: Migrations
         run: pnpm --filter api exec prisma migrate deploy
       - run: pnpm test
+      - name: Testes de integração com o banco (RNF05, restrições, seed)
+        run: pnpm --filter api test:e2e
       - name: Cobertura do motor de cálculo (mínimo 80%)
         run: pnpm --filter @emdia/shared test:coverage

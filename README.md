@@ -41,11 +41,12 @@ flowchart LR
 
 ## Como rodar localmente
 
-Pré-requisitos: Node 22 LTS (funciona no 20+), pnpm 9 e Docker (para Postgres e Redis).
+Pré-requisitos: Node 22 LTS (funciona no 20+) e pnpm 9. **Não é preciso Docker**: o Postgres 16 local vem
+como dependência do projeto (`embedded-postgres`) e grava os dados em `.pgdata/`.
 
 ```bash
 pnpm install
-docker compose up -d
+pnpm db:local          # em um terminal separado; deixe aberto (Ctrl+C desliga o banco)
 cp apps/api/.env.example apps/api/.env
 cp apps/web/.env.example apps/web/.env.local
 pnpm db:migrate        # aplica as migrations
@@ -55,11 +56,14 @@ pnpm dev               # web em :3000, API em :4000 (Swagger em http://localhost
 
 `pnpm db:reset-demo` apaga o banco e recria a demonstração (use antes da apresentação).
 
+Alternativa com Docker (quem já tiver): `docker compose up -d` sobe Postgres 16 e Redis 7 nas mesmas portas.
+
 ## Testes
 
 ```bash
 pnpm lint && pnpm typecheck && pnpm test
 pnpm --filter @emdia/shared test:coverage   # cobertura mínima de 80% (definição de pronto do D07)
+pnpm --filter api test:e2e                  # integração com o banco (exige pnpm db:local e db:migrate)
 ```
 
 ## Credenciais da demonstração
