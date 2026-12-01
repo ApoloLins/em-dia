@@ -4,3 +4,6 @@ export * from './dinheiro';
 export * from './datas';
 export * from './mascara';
 export * from './schemas';
+export * from './estados';
+export * from './motor/calculo';
+export * from './motor/acordo';

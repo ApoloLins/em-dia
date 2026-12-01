@@ -5,11 +5,13 @@
  */
 import { PrismaClient } from '@prisma/client';
 import { seedBase } from '../src/seed/seed';
+import { CondominioTeste, criarCondominio } from './fixtures';
 
 const prisma = new PrismaClient();
 const DESFAZER = new Error('desfazer');
+let cond: CondominioTeste;
 
-/** Executa `fn` numa transação e sempre a desfaz; devolve o erro do banco, se houver. */
+/** Executa `fn` numa transação e sempre a desfaz. */
 async function emTransacaoDesfeita(fn: (tx: PrismaClient) => Promise<void>): Promise<void> {
   await expect(
     prisma.$transaction(async (tx) => {
@@ -20,7 +22,7 @@ async function emTransacaoDesfeita(fn: (tx: PrismaClient) => Promise<void>): Pro
 }
 
 async function criarEvento(tx: PrismaClient): Promise<string> {
-  const unidade = await tx.unidade.findFirstOrThrow({ where: { codigo: 'C-108' } });
+  const unidade = await tx.unidade.findFirstOrThrow({ where: { condominioId: cond.id, codigo: 'C-108' } });
   const cobranca = await tx.cobranca.create({
     data: { unidadeId: unidade.id, dataAbertura: new Date('2026-12-01') },
   });
@@ -37,7 +39,7 @@ async function criarEvento(tx: PrismaClient): Promise<string> {
 }
 
 beforeAll(async () => {
-  await seedBase(prisma);
+  cond = await criarCondominio(prisma);
 });
 
 afterAll(async () => {
@@ -86,7 +88,9 @@ describe('RNF05: EventoHistorico é somente de inserção', () => {
 describe('restrições do banco', () => {
   it('permite só uma cobrança aberta por unidade', async () => {
     await emTransacaoDesfeita(async (tx) => {
-      const unidade = await tx.unidade.findFirstOrThrow({ where: { codigo: 'C-108' } });
+      const unidade = await tx.unidade.findFirstOrThrow({
+        where: { condominioId: cond.id, codigo: 'C-108' },
+      });
       await tx.cobranca.create({ data: { unidadeId: unidade.id, dataAbertura: new Date('2026-12-01') } });
       await expect(
         tx.cobranca.create({ data: { unidadeId: unidade.id, dataAbertura: new Date('2026-12-01') } }),
@@ -97,22 +101,17 @@ describe('restrições do banco', () => {
 
 describe('seed de demonstração', () => {
   it('é idempotente: rodar de novo não duplica dados', async () => {
-    const antes = {
-      condominios: await prisma.condominio.count(),
-      unidades: await prisma.unidade.count(),
-      condominos: await prisma.condomino.count(),
-      usuarios: await prisma.usuario.count(),
-      indices: await prisma.indiceMensal.count(),
-    };
+    const { condominioId } = await seedBase(prisma);
+    const contar = async () => ({
+      unidades: await prisma.unidade.count({ where: { condominioId } }),
+      condominos: await prisma.condomino.count({ where: { unidade: { condominioId } } }),
+      usuarios: await prisma.usuario.count({ where: { condominioId } }),
+      indices: await prisma.indiceMensal.count({ where: { fonte: 'DEMO' } }),
+    });
+    const antes = await contar();
     await seedBase(prisma);
     await seedBase(prisma);
-    expect({
-      condominios: await prisma.condominio.count(),
-      unidades: await prisma.unidade.count(),
-      condominos: await prisma.condomino.count(),
-      usuarios: await prisma.usuario.count(),
-      indices: await prisma.indiceMensal.count(),
-    }).toEqual(antes);
-    expect(antes).toEqual({ condominios: 1, unidades: 240, condominos: 240, usuarios: 3, indices: 9 });
+    expect(await contar()).toEqual(antes);
+    expect(antes).toEqual({ unidades: 240, condominos: 240, usuarios: 3, indices: 9 });
   });
 });

@@ -1,6 +1,7 @@
 import { Controller, Get } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { hoje } from '@emdia/shared';
+import { Publico } from '../auth/sessao';
 import { env } from '../config/env';
 import { PrismaService } from '../prisma/prisma.service';
 
@@ -10,6 +11,7 @@ import { PrismaService } from '../prisma/prisma.service';
 export class HealthController {
   constructor(private readonly prisma: PrismaService) {}
 
+  @Publico()
   @Get('health')
   async health() {
     let banco = 'ok';

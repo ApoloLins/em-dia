@@ -1,6 +1,7 @@
 import { INestApplication, RequestMethod } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import cookieParser from 'cookie-parser';
+import { FiltroErros } from './comum/filtro-erros';
 import { env } from './config/env';
 
 /**
@@ -23,6 +24,7 @@ export function origensWeb(valor: string): string[] {
 export function configurarApp(app: INestApplication): INestApplication {
   const e = env();
   app.use(cookieParser());
+  app.useGlobalFilters(new FiltroErros());
   app.setGlobalPrefix('api', { exclude: [{ path: 'health', method: RequestMethod.GET }] });
 
   const origensPermitidas = new Set(origensWeb(e.WEB_ORIGIN));

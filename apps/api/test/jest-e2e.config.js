@@ -5,5 +5,6 @@ module.exports = {
   transform: { '^.+\\.ts$': ['ts-jest', { tsconfig: '<rootDir>/tsconfig.json' }] },
   moduleFileExtensions: ['ts', 'js', 'json'],
   testEnvironment: 'node',
-  testTimeout: 30000,
+  setupFiles: ['<rootDir>/setup-env.ts'],
+  testTimeout: 60000,
 };

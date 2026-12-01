@@ -54,7 +54,11 @@ pnpm db:seed           # dados de demonstração (idempotente)
 pnpm dev               # web em :3000, API em :4000 (Swagger em http://localhost:4000/docs)
 ```
 
-`pnpm db:reset-demo` apaga o banco e recria a demonstração (use antes da apresentação).
+`pnpm db:reset-demo` apaga o banco e recria a demonstração (use antes da apresentação). O Prisma recusa esse
+comando quando ele é disparado por um agente de IA; rode-o você mesmo no terminal.
+
+Data de cálculo da demonstração: `DEMO_TODAY=2026-12-01`. Com ela, a C-203 mostra sempre R$ 1.805,21 (o valor dos
+testes do motor). Sem ela, o cálculo usa a data de hoje em America/Recife.
 
 Alternativa com Docker (quem já tiver): `docker compose up -d` sobe Postgres 16 e Redis 7 nas mesmas portas.
 

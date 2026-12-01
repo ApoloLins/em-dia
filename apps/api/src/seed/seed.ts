@@ -6,6 +6,10 @@
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import { D } from '@emdia/shared';
+import { CalculoService } from '../calculo/calculo.service';
+import { Relogio } from '../comum/relogio';
+import { PrismaService } from '../prisma/prisma.service';
+import { seedCobrancas } from './cobrancas-demo';
 import {
   ANDARES,
   APTOS_POR_ANDAR,
@@ -114,10 +118,29 @@ export async function seedBase(db: PrismaClient = prisma): Promise<{ condominioI
   return { condominioId: condominio.id };
 }
 
+/** Seed completo: base + cobranças do protótipo, com valores recalculados na data de cálculo. */
+export async function seedCompleto(
+  db: PrismaClient = prisma,
+): Promise<{ condominioId: string; criadas: number }> {
+  const { condominioId } = await seedBase(db);
+  const criadas = await seedCobrancas(db, condominioId);
+  if (criadas.length > 0) {
+    const calculo = new CalculoService(db as PrismaService, new Relogio());
+    await calculo.recalcularTodas(db);
+  }
+  return { condominioId, criadas: criadas.length };
+}
+
 async function main(): Promise<void> {
-  const { condominioId } = await seedBase();
+  const { condominioId, criadas } = await seedCompleto();
   const total = await prisma.unidade.count({ where: { condominioId } });
+  const cobrancas = await prisma.cobranca.count({ where: { unidade: { condominioId } } });
   console.log(`[seed] Condomínio pronto: ${CONDOMINIO.nome} (${total} unidades).`);
+  console.log(
+    criadas > 0
+      ? `[seed] ${criadas} cobranças de demonstração criadas.`
+      : `[seed] Cobranças já existiam (${cobrancas}); nada foi duplicado.`,
+  );
   console.log(`[seed] Usuários: ${USUARIOS.map((u) => u.email).join(', ')} · senha ${SENHA_DEMO}`);
 }
 

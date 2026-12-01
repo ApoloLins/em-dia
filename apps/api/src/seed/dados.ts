@@ -20,6 +20,8 @@ export const CONDOMINIO = {
   prazoRespostaDiasUteis: 5,
   reguaLembreteDias: 5,
   reguaNotificacaoDias: 30,
+  /** Implantação do sistema: a régua automática atua sobre taxas vencidas a partir daqui. */
+  reguaInicio: new Date('2026-11-01T00:00:00.000Z'),
 };
 
 export const USUARIOS = [

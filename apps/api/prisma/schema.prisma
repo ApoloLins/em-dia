@@ -93,6 +93,9 @@ model Condominio {
   reguaLembreteDias      Int     @default(5)
   reguaNotificacaoDias   Int     @default(30)
   reguaAtiva             Boolean @default(true)
+  /// Implantação: a régua automática só atua sobre taxas vencidas a partir desta data.
+  /// Débitos anteriores são notificados manualmente (TL03).
+  reguaInicio            DateTime? @db.Date
   convencaoArquivoId     String? @unique
   ataArquivoId           String? @unique
 
@@ -234,6 +237,8 @@ model PropostaAcordo {
   numeroParcelas     Int
   valorParcela       Decimal          @db.Decimal(12, 2)
   valorUltimaParcela Decimal          @db.Decimal(12, 2)
+  /// Competências das taxas incluídas no acordo (as que chegarem depois seguem com encargos)
+  competencias       String[]
   dataEntrada        DateTime         @db.Date
   situacao           SituacaoProposta @default(PENDENTE)
   motivoRecusa       String?
