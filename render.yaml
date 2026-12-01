@@ -16,7 +16,7 @@ services:
     region: virginia
     plan: free
     rootDir: apps/web
-    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter "web..." build
+    buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm --filter "web..." build
     startCommand: pnpm --filter web start
     buildFilter:
       paths:
@@ -52,7 +52,7 @@ services:
     rootDir: apps/api
     # Sem preDeployCommand no plano gratuito: as migrations rodam no build.
     buildCommand: >-
-      corepack enable && pnpm install --frozen-lockfile && pnpm --filter "api..." build &&
+      corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm --filter "api..." build &&
       pnpm --filter api exec prisma migrate deploy
     # Sem Shell no plano gratuito: o seed idempotente roda a cada start (não duplica dados).
     startCommand: pnpm --filter api start:render
@@ -116,7 +116,7 @@ services:
   #   region: virginia
   #   plan: starter
   #   rootDir: apps/worker
-  #   buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter "worker..." build
+  #   buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm --filter "worker..." build
   #   startCommand: pnpm --filter worker start
   #   envVars:
   #     - key: NODE_VERSION
