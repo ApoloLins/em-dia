@@ -3,8 +3,57 @@
 Cobrança condominial organizada, do vencimento à quitação. Projeto da N2 de Análise e Projeto de Sistemas
 (Apolo Lins Mendes). A documentação (D01 a D07) e o protótipo navegável estão em [`docs/`](docs/).
 
-> README em construção: esta é a versão da Fase 0. A versão final (Fase 4) traz o passo a passo completo de
-> publicação, os resultados de carga (k6) e o mapa de rastreabilidade RF → módulo → tela → teste.
+## Produção (Render, região virginia, plano gratuito)
+
+| Serviço | URL                                                                      |
+| ------- | ------------------------------------------------------------------------ |
+| Web     | https://emdia-web.onrender.com                                           |
+| API     | https://emdia-api.onrender.com (Swagger em `/docs`, health em `/health`) |
+
+No plano gratuito os serviços dormem após 15 min sem acesso; o primeiro acesso leva cerca de 1 minuto (a tela
+de login mostra "Acordando o servidor…").
+
+## Roteiro da demonstração (D05)
+
+1. Página inicial → **Condômino**: abre a C-203 pelo link assinado (R$ 1.805,21, 4 taxas).
+2. **Propor parcelamento**: entrada de 10% mostra "A entrada mínima é de 20% do débito (R$ 361,04)."; envie 20% + 6.
+3. **Síndico** (`sindica@emdia.dev`): painel TL01 → Analisar → Recusar sem motivo ("Escreva o motivo da recusa.") →
+   Aprovar.
+4. **Administradora** (`adm@emdia.dev`): TL02 → C-203 em Acordo ativo, entrada de R$ 361,04, cinco parcelas de
+   R$ 240,70 e a última de R$ 240,67 (ajuste de centavos para a soma fechar com o débito).
+5. Opcional: TL07 (A-101 é encaminhada com dossiê em PDF; D-305 é bloqueada pela RGN02) e TL08 (`advogado@emdia.dev`).
+
+Para repetir o roteiro, restaure a demonstração (o banco de produção só aceita isso de quem tem acesso a ele):
+no seu computador, `DATABASE_URL=<External Database URL do emdia-db> pnpm db:reset-demo`.
+
+## Rastreabilidade RF → módulo → tela → teste
+
+| RF                          | Módulo da API                           | Tela                  | Teste automatizado                                                                |
+| --------------------------- | --------------------------------------- | --------------------- | --------------------------------------------------------------------------------- |
+| RF01 Registrar taxas        | `importacao`                            | TL02 (Importar)       | `importacao.e2e-spec.ts` (CA01.1, CA01.2)                                         |
+| RF02 Calcular débito        | `calculo` + motor em `packages/shared`  | TL03, TL04            | `motor.test.ts`, `cobrancas.e2e-spec.ts` (CA02.1, CA02.2)                         |
+| RF03 Régua de cobrança      | `notificacoes` (Outbox/Resend)          | Caixa de saída        | parcial (ver pendências)                                                          |
+| RF04 Consultar débito       | `acordos` (`/me/debito`), `auth` (link) | TL04                  | `roteiro.e2e-spec.ts` (CA04.1, CA04.2)                                            |
+| RF05 Propor acordo          | `acordos`                               | TL05                  | `roteiro.e2e-spec.ts` (CA05.1 a CA05.3)                                           |
+| RF06 Analisar proposta      | `acordos`                               | TL06                  | `roteiro.e2e-spec.ts` (CA06.1, CA06.2), `judicial.e2e-spec.ts` (CA06.3 no painel) |
+| RF07 Registrar pagamento    | `acordos` (pagamentos)                  | TL03                  | `roteiro.e2e-spec.ts` (CA07.1, CA07.2)                                            |
+| RF08 Encaminhar ao advogado | `gestao` + `dossie` (PDF)               | TL07                  | `judicial.e2e-spec.ts` (CA08.1, CA08.2)                                           |
+| RF09 Andamento judicial     | `gestao` (judicial)                     | TL08                  | `judicial.e2e-spec.ts`                                                            |
+| RF10 Painel                 | `gestao` (indicadores)                  | TL01                  | `judicial.e2e-spec.ts`                                                            |
+| RNF02 Perfis                | `auth` (guards)                         | todas                 | 403 por perfil em `roteiro`, `importacao`, `judicial`                             |
+| RNF05 Auditoria             | `auditoria` + trigger SQL               | TL03 (linha do tempo) | `banco.e2e-spec.ts`                                                               |
+| Máquina de estados          | `cobrancas/cobranca-estado.service.ts`  | —                     | `estados.test.ts`, `arquitetura.spec.ts`                                          |
+
+## Pendências (com o motivo)
+
+- **Régua automática com BullMQ (US03) e indicadores pré-calculados**: não implementados por falta de tempo. O painel
+  calcula na hora; as notificações do seed foram geradas pela máquina de estados. O worker é só um esqueleto.
+- **Teste de carga k6 com 500 unidades**: não executado.
+- **Playwright** (interface): o roteiro foi coberto por testes e2e da API, não do navegador.
+- **Configurações do condomínio** (tela) e **armazenamento R2**: os arquivos ficam no Postgres (adaptador padrão).
+- **Backups (RNF04)**: o Postgres gratuito do Render não tem backup e expira em 30 dias; em plano pago há PITR
+  (3 a 7 dias). Até lá, use `pg_dump "<External Database URL>" > backup.sql` e restaure com `psql ... < backup.sql`.
+- **Domínio próprio**: Render → emdia-web → Settings → Custom Domains; depois atualize `WEB_ORIGIN` da API.
 
 ## Arquitetura
 
